@@ -13,25 +13,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: check out
+    - name: Checkout
       uses: actions/checkout@v6.0.0
 
-    - name: steup python 
+    - name: Set up Python
       uses: actions/setup-python@v6.1.0
       with: 
           python-version: 3.12
 
-    - name: install dependency
-      run: pip install requests
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+
+    - name: Install dependencies
+      run: uv sync --locked
 
     - name: run scripts
-      run: python lynchpin_actions.py
+      run: uv run lynchpin_actions.py
 
     - name: commit change
       run: |
-        git config user.name "github-actions"
-        git config user.email "github-actions@github.com"
-        git add lynchpin.json
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add data/ metadata.json
         git diff --cached --quiet || git commit -m "Update log"
 
     - name: push changes
